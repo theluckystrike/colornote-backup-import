@@ -1,5 +1,5 @@
-import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { PRO_UI } from './pro';
 import { colorMap, validFolder, type Profile } from './backup';
 import type ColornoteBackupImportPlugin from './main';
@@ -26,6 +26,7 @@ export class ColornoteBackupImportSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			{ name: 'Pro catalog value', visible: () => !this.owner.pro || proNoticeKind(this.owner.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'colornote-backup-import', surface: 'settings', detail: PRO_UI.proSummary }); } },
 			...(this.owner.pro ? sponsorsSettingItems(this.owner.pro, PRO_UI) : []),
 			{ name: 'Local import', desc: 'Open the command palette and select Import a ColorNote backup. The backup password is kept in the modal only.' },
 			{ name: 'Saved mapping profiles (Pro)', desc: `${this.owner.settings.profiles.length} profiles saved. Save or replace a profile from the import modal. Profiles contain folder paths and color labels.` },
