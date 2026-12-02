@@ -83,11 +83,16 @@ Version 8.1 and 8.2 backups use the 7.1 layout. A synthetic 8.2 backup covers th
 
 What is excluded?
 
-Individually locked notes, reminders, calendar-specific titles and internal link repair are outside this version. Missing UUIDs, unknown record types and invalid required metadata are reported as unsupported.
+## NoteMods Pro
 
-What was not tested?
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-Physical Android and iOS devices, Linux and Windows app runs, a large production vault, operating system file-picker differences, filesystem timestamp persistence after sync, and recovery from a real full disk were not tested. The runtime uses browser APIs, but this is not proof of physical mobile operation. A live paid GitHub sponsorship was not used for tests.
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
+
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
