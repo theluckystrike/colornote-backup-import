@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { compareBackups, decodeBackup, parseRecords, validFolder, colorMap, safeName } from '../src/backup';
+import { checklist, compareBackups, decodeBackup, parseRecords, recordClass, validFolder, colorMap, safeName } from '../src/backup';
 import { encryptPlain, fixture, normal, stream } from './fixture';
 
 describe('validation before writes', () => {
@@ -34,12 +34,34 @@ describe('compare normal notes', () => {
 describe('note filenames', () => {
 	it('does not make a hidden note from a title with a leading dot', () => expect(safeName('.net notes')).toBe('net notes'));
 	it('does not split an emoji at the length limit', () => expect(safeName(`${'a'.repeat(79)}😀b`)).toBe(`${'a'.repeat(79)}😀`));
+	it('strips leading UTF-8 BOM and handles nullish titles', () => {
+		expect(safeName('\uFEFFMy Note')).toBe('My Note');
+		expect(safeName(undefined as unknown as string)).toBe('Untitled');
+	});
+});
+
+describe('checklist and defensive edge cases', () => {
+	it('handles CRLF, bare CR, leading UTF-8 BOM, and empty text in checklist conversion', () => {
+		expect(checklist('\uFEFF[ ] First\r\n[V] Second\r[ ]\r\n[V]')).toBe('- [ ] First\n- [x] Second\n- [ ]\n- [x]');
+		expect(checklist('')).toBe('');
+		expect(checklist(undefined as unknown as string)).toBe('');
+	});
+	it('returns unsupported for nullish records', () => {
+		expect(recordClass(null as never)).toBe('unsupported');
+	});
 });
 
 describe('profile validation', () => {
-	for (const value of ['', '/root', 'a//b', 'a/../b', '.obsidian', 'a/.hidden', 'a:b']) it(`rejects folder ${value}`, () => expect(() => validFolder(value)).toThrow());
-	it('accepts nested folders', () => expect(validFolder('Trips/Notes')).toBe('Trips/Notes'));
-	it('checks color keys and labels', () => { expect(colorMap('{"0":"Yellow"}')).toEqual({ '0': 'Yellow' }); for (const s of ['[]', 'null', '{"red":"Blue"}', '{"0":4}']) expect(() => colorMap(s)).toThrow(); });
+	for (const value of ['', '/root', 'a//b', 'a/../b', '.obsidian', 'a/.hidden', 'a:b', 'Notes.']) it(`rejects folder ${value}`, () => expect(() => validFolder(value)).toThrow());
+	it('accepts nested folders and Windows separators with optional BOM', () => {
+		expect(validFolder('Trips/Notes')).toBe('Trips/Notes');
+		expect(validFolder('\uFEFFTrips\\Notes')).toBe('Trips/Notes');
+	});
+	it('checks color keys and labels including BOM-prefixed JSON', () => {
+		expect(colorMap('{"0":"Yellow"}')).toEqual({ '0': 'Yellow' });
+		expect(colorMap('\uFEFF{"1":"Green"}')).toEqual({ '1': 'Green' });
+		for (const s of ['[]', 'null', '{"red":"Blue"}', '{"0":4}']) expect(() => colorMap(s)).toThrow();
+	});
 });
 
 // Named source files remain outside the export. Synthetic fixtures run in both layouts.

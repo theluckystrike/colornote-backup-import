@@ -90,4 +90,16 @@ describe('Pro guards and profiles', () => {
 		expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', minMonthlyUsd: 5, oneTimeUsd: 15, oneTimeMonths: 0, sponsorLogin: 'theluckystrike', scope: 'read:user' });
 		expect(PRO_UI.priceText).toBe('Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.');
 	});
+	it('clears modals and pro reference cleanly on onunload', () => {
+		const { plugin } = setup();
+		pro(true);
+		const close = vi.fn();
+		plugin.modals.add({ close } as never);
+		plugin.pro = { isPro: () => true } as never;
+		plugin.onunload();
+		expect(close).toHaveBeenCalledTimes(1);
+		expect(plugin.modals.size).toBe(0);
+		expect(plugin.pro).toBeNull();
+		expect(isPro()).toBe(false);
+	});
 });

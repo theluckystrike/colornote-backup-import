@@ -86,6 +86,7 @@ export function decodeBackup(bytes: Uint8Array, password: string): Backup {
 }
 
 export function recordClass(r: SourceRecord): RecordClass {
+	if (!r || typeof r !== 'object') return 'unsupported';
 	if (r.title === 'syncable_settings' || r.title === 'name_master_password' || r.type === 256) return 'system';
 	if (r.encrypted === true || r.encrypted === 1) return 'locked';
 	if (r.encrypted !== undefined && r.encrypted !== false && r.encrypted !== 0) return 'unsupported';
@@ -98,23 +99,27 @@ export function recordClass(r: SourceRecord): RecordClass {
 }
 
 export function checklist(text: string): string {
-	return text.replace(/^\[ \]( |$)/gm, '- [ ]$1').replace(/^\[V\]( |$)/gm, '- [x]$1');
+	if (!text) return '';
+	const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n|\r/g, '\n');
+	return normalized.replace(/^\[ \]( |$)/gm, '- [ ]$1').replace(/^\[V\]( |$)/gm, '- [x]$1');
 }
 
 export function safeName(text: string): string {
 	// A leading dot makes a hidden file. Cut by code point so that an emoji stays whole.
-	const clean = [...text.normalize('NFC')].map((c) => c.charCodeAt(0) < 32 ? ' ' : c).join('').replace(/[\\/:*?"<>|#^[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+	const raw = String(text ?? '').replace(/^\uFEFF/, '');
+	const clean = [...raw.normalize('NFC')].map((c) => c.charCodeAt(0) < 32 ? ' ' : c).join('').replace(/[\\/:*?"<>|#^[\]]/g, ' ').replace(/\s+/g, ' ').trim();
 	return [...clean].slice(0, 80).join('').replace(/^[. ]+|[. ]+$/g, '') || 'Untitled';
 }
 
 export interface Profile { name: string; folder: string; colors: Record<string, string> }
 export function validFolder(folder: string): string {
-	const parts = folder.replace(/\\/g, '/').split('/').map((p) => p.trim());
-	if (!folder.trim() || parts.some((p) => !p.trim() || p === '.' || p === '..' || p.startsWith('.') || [...p].some((c) => c.charCodeAt(0) < 32) || /[:*?"<>|#^[\]]/.test(p))) throw new Error('Use a relative folder path without empty, hidden or parent segments.');
+	const raw = String(folder ?? '').replace(/^\uFEFF/, '');
+	const parts = raw.replace(/\\/g, '/').split('/').map((p) => p.trim());
+	if (!raw.trim() || parts.some((p) => !p.trim() || p === '.' || p === '..' || p.startsWith('.') || p.endsWith('.') || [...p].some((c) => c.charCodeAt(0) < 32) || /[:*?"<>|#^[\]]/.test(p))) throw new Error('Use a relative folder path without empty, hidden or parent segments.');
 	return parts.map((p) => p.trim()).join('/');
 }
 export function colorMap(text: string): Record<string, string> {
-	const value: unknown = JSON.parse(text);
+	const value: unknown = JSON.parse(String(text ?? '').replace(/^\uFEFF/, ''));
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Color mapping must be a JSON object.');
 	const result: Record<string, string> = {};
 	for (const [key, label] of Object.entries(value)) {

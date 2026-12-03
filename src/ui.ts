@@ -92,7 +92,7 @@ export class ImportModal extends Modal {
 	}
 	private show(text: string): void { this.status?.empty(); this.status?.createEl('p', { text }); }
 	private error(e: unknown): void { this.show(e instanceof Error ? e.message : String(e)); }
-	onClose(): void { this.owner.modals.delete(this); this.closed = true; this.off?.(); this.picker?.clear(); this.preview = null; this.contentEl.empty(); }
+	onClose(): void { this.owner.modals.delete(this); this.closed = true; this.off?.(); this.off = null; this.picker?.clear(); this.picker = null; this.status = null; this.preview = null; this.contentEl.empty(); }
 }
 
 export class CompareModal extends Modal {
@@ -125,5 +125,5 @@ export class CompareModal extends Modal {
 			finally { b.setDisabled(false); }
 		}));
 	}
-	onClose(): void { this.owner.modals.delete(this); this.closed = true; this.pickers.forEach((p) => p.clear()); this.contentEl.empty(); }
+	onClose(): void { this.owner.modals.delete(this); this.closed = true; this.pickers.forEach((p) => p.clear()); this.pickers = []; this.contentEl.empty(); }
 }

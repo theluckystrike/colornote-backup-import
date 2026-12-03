@@ -31,7 +31,13 @@ export default class ColornoteBackupImportPlugin extends Plugin {
 			this.registerInterval(window.setInterval(() => void this.pro?.refresh(), 6 * 60 * 60 * 1000));
 		});
 	}
-	onunload(): void { for (const modal of [...this.modals]) modal.close(); resetPro(); }
+	onunload(): void {
+		for (const modal of [...this.modals]) modal.close();
+		this.modals.clear();
+		this.importing = false;
+		this.pro = null;
+		resetPro();
+	}
 	openImport(): void { new ImportModal(this).open(); }
 	requirePro(): boolean {
 		if (isPro()) return true;
