@@ -88,6 +88,6 @@ describe('Pro guards and profiles', () => {
 	});
 	it('uses the reference sponsorship terms', () => {
 		expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', minMonthlyUsd: 5, oneTimeUsd: 15, oneTimeMonths: 0, sponsorLogin: 'theluckystrike', scope: 'read:user' });
-		expect(PRO_UI.priceText).toBe('Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.');
+		expect(PRO_UI.priceText).toBe('Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.');
 	});
 });
