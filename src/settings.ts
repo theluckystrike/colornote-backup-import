@@ -26,7 +26,23 @@ export class ColornoteBackupImportSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
-			{ name: 'Pro catalog value', visible: () => !this.owner.pro || proNoticeKind(this.owner.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'colornote-backup-import', surface: 'settings', detail: PRO_UI.proSummary }); } },
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.owner.pro || proNoticeKind(this.owner.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'colornote-backup-import',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Save up to 20 reusable import profiles with custom target folders and color labels',
+							'Map ColorNote color indices to color_label frontmatter values automatically',
+							'Compare two backups by UUID to inspect added, removed, and changed note text',
+						],
+					});
+				},
+			},
 			...(this.owner.pro ? sponsorsSettingItems(this.owner.pro, PRO_UI) : []),
 			{ name: 'Local import', desc: 'Open the command palette and select Import a ColorNote backup. The backup password is kept in the modal only.' },
 			{ name: 'Saved mapping profiles (Pro)', desc: `${this.owner.settings.profiles.length} profiles saved. Save or replace a profile from the import modal. Profiles contain folder paths and color labels.` },
